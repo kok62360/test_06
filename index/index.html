@@ -1,0 +1,742 @@
+```html id="hgc1r9"
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Food Game</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    overflow:hidden;
+
+    width:100vw;
+    height:100vh;
+
+    cursor:none;
+
+    font-family:monospace;
+
+    background-image:url("배경화면.png");
+
+    background-size:cover;
+    background-position:center;
+}
+
+
+/* 시작 화면 */
+#startScreen{
+
+    position:fixed;
+
+    inset:0;
+
+    background:rgba(0,0,0,0.7);
+
+    z-index:999999;
+
+    display:flex;
+
+    justify-content:center;
+    align-items:center;
+}
+
+
+/* 시작 버튼 */
+#startBtn{
+
+    width:600px;
+
+    image-rendering:pixelated;
+
+    cursor:pointer;
+
+    transition:0.2s;
+}
+
+
+#startBtn:hover{
+
+    transform:scale(1.05);
+}
+
+
+/* 게임오버 */
+#gameover{
+
+    position:fixed;
+
+    inset:0;
+
+    background:rgba(0,0,0,0.7);
+
+    display:none;
+
+    justify-content:center;
+    align-items:center;
+
+    flex-direction:column;
+
+    z-index:999999;
+}
+
+
+/* 게임오버 이미지 */
+#gameover img{
+
+    width:700px;
+
+    image-rendering:pixelated;
+}
+
+
+/* 다시하기 */
+#restart{
+
+    margin-top:20px;
+
+    color:white;
+
+    font-size:40px;
+
+    text-shadow:
+    0 0 10px black,
+    3px 3px 0 black;
+}
+
+
+/* UI */
+#ui{
+
+    position:fixed;
+
+    top:20px;
+    left:20px;
+
+    color:white;
+
+    font-size:32px;
+
+    z-index:99999;
+
+    text-shadow:
+    0 0 10px black,
+    3px 3px 0 black;
+
+    line-height:1.5;
+}
+
+
+/* 캐릭터 */
+#character{
+
+    position:absolute;
+
+    width:120px;
+
+    image-rendering:pixelated;
+
+    pointer-events:none;
+
+    z-index:999;
+
+    filter:
+    drop-shadow(0 0 10px rgba(255,255,255,0.25));
+}
+
+
+/* 음식 */
+.food{
+
+    position:absolute;
+
+    width:70px;
+
+    image-rendering:pixelated;
+
+    pointer-events:none;
+
+    z-index:100;
+
+    animation:float 1.5s ease-in-out infinite;
+}
+
+
+/* 위험 음식 */
+.badFood{
+
+    position:absolute;
+
+    width:70px;
+
+    image-rendering:pixelated;
+
+    pointer-events:none;
+
+    z-index:100;
+
+    animation:float 1.5s ease-in-out infinite;
+
+    filter:hue-rotate(120deg);
+}
+
+
+/* 둥실 */
+@keyframes float{
+
+    0%{
+        transform:translateY(0px);
+    }
+
+    50%{
+        transform:translateY(-8px);
+    }
+
+    100%{
+        transform:translateY(0px);
+    }
+}
+
+
+/* 잔상 */
+.ghost{
+
+    position:absolute;
+
+    width:120px;
+
+    image-rendering:pixelated;
+
+    pointer-events:none;
+
+    opacity:0.03;
+
+    z-index:10;
+
+    animation:fadeOut 0.2s linear forwards;
+}
+
+
+@keyframes fadeOut{
+
+    from{
+        opacity:0.03;
+    }
+
+    to{
+        opacity:0;
+        transform:scale(1.02);
+    }
+}
+
+
+/* 점수 팝업 */
+.popup{
+
+    position:absolute;
+
+    font-size:30px;
+
+    font-weight:bold;
+
+    z-index:99999;
+
+    pointer-events:none;
+
+    animation:popup 0.8s ease-out forwards;
+
+    text-shadow:
+    0 0 10px black,
+    2px 2px 0 black;
+}
+
+
+@keyframes popup{
+
+    from{
+        opacity:1;
+        transform:translateY(0px);
+    }
+
+    to{
+        opacity:0;
+        transform:translateY(-60px);
+    }
+}
+
+
+/* 콤보 */
+#combo{
+
+    position:fixed;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    color:orange;
+
+    font-size:70px;
+
+    font-weight:bold;
+
+    z-index:999999;
+
+    opacity:0;
+
+    pointer-events:none;
+
+    text-shadow:
+    0 0 20px orange,
+    4px 4px 0 black;
+}
+
+
+.comboShow{
+
+    animation:comboAnim 0.8s ease;
+}
+
+
+@keyframes comboAnim{
+
+    0%{
+        opacity:0;
+        transform:translate(-50%,-50%) scale(0.5);
+    }
+
+    30%{
+        opacity:1;
+        transform:translate(-50%,-50%) scale(1.2);
+    }
+
+    100%{
+        opacity:0;
+        transform:translate(-50%,-50%) scale(1);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 시작화면 -->
+<div id="startScreen">
+
+    <img id="startBtn" src="게임스타트.png">
+
+</div>
+
+
+<!-- 게임오버 -->
+<div id="gameover">
+
+    <img src="게임오버.png">
+
+    <div id="restart">
+        PRESS F5
+    </div>
+
+</div>
+
+
+<!-- UI -->
+<div id="ui">
+
+    SCORE :
+    <span id="score">0</span><br>
+
+    TIME :
+    <span id="time">30</span><br>
+
+    HP :
+    <span id="hp">100</span>
+
+</div>
+
+
+<div id="combo"></div>
+
+
+<!-- 캐릭터 -->
+<img id="character" src="박찬영.gif">
+
+<script>
+
+const character = document.getElementById("character");
+
+const scoreText = document.getElementById("score");
+const timeText = document.getElementById("time");
+const hpText = document.getElementById("hp");
+
+const comboText = document.getElementById("combo");
+
+const gameover = document.getElementById("gameover");
+
+const startScreen = document.getElementById("startScreen");
+const startBtn = document.getElementById("startBtn");
+
+
+// 시작 여부
+let gameStarted = false;
+
+
+// 마우스 위치
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+
+
+// 실제 위치
+let currentX = mouseX;
+let currentY = mouseY;
+
+
+// 회전
+let rotate = 0;
+
+
+// 잔상 시간
+let lastGhostTime = 0;
+
+
+// 게임 상태
+let score = 0;
+let hp = 100;
+let time = 30;
+let combo = 0;
+
+let gameEnded = false;
+
+
+// 음식 배열
+let foods = [];
+
+
+// 좋은 음식
+const goodFoods = [
+
+    "불닭 떡볶이.png",
+    "다크초콜릿 단팥빵.png"
+];
+
+
+// 나쁜 음식
+const badFoodImage = "구운야채 샐러드.webp";
+
+
+// 게임 시작
+startBtn.addEventListener("click",()=>{
+
+    startScreen.style.display = "none";
+
+    gameStarted = true;
+
+    animate();
+
+    startTimer();
+});
+
+
+// 마우스 움직임
+document.addEventListener("mousemove",(e)=>{
+
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+
+    const now = Date.now();
+
+    if(now - lastGhostTime > 250){
+
+        createGhost();
+
+        lastGhostTime = now;
+    }
+});
+
+
+// 메인 애니메이션
+function animate(){
+
+    if(gameEnded || !gameStarted) return;
+
+    requestAnimationFrame(animate);
+
+    currentX += (mouseX - currentX) * 0.08;
+    currentY += (mouseY - currentY) * 0.08;
+
+    rotate += 1;
+
+    // 방향 뒤집기
+    let direction = 1;
+
+    if(mouseX < currentX){
+
+        direction = -1;
+    }
+
+    character.style.left = currentX - 60 + "px";
+    character.style.top = currentY - 60 + "px";
+
+    character.style.transform =
+    `
+    scaleX(${direction})
+    rotate(${Math.sin(rotate * 0.05) * 4}deg)
+    scale(${1 + Math.sin(rotate * 0.03) * 0.01})
+    `;
+
+    checkCollision();
+}
+
+
+// 잔상
+function createGhost(){
+
+    if(!gameStarted) return;
+
+    const ghost = document.createElement("img");
+
+    ghost.src = "character.png";
+
+    ghost.classList.add("ghost");
+
+    ghost.style.left = currentX - 60 + "px";
+    ghost.style.top = currentY - 60 + "px";
+
+    document.body.appendChild(ghost);
+
+    setTimeout(()=>{
+
+        ghost.remove();
+
+    },200);
+}
+
+
+// 음식 생성
+function createFood(){
+
+    const food = document.createElement("img");
+
+    // 25% 확률로 샐러드
+    const isBad = Math.random() < 0.25;
+
+    if(isBad){
+
+        food.src = badFoodImage;
+
+        food.classList.add("badFood");
+
+        food.dataset.type = "bad";
+
+    }else{
+
+        const randomFood =
+        goodFoods[Math.floor(Math.random() * goodFoods.length)];
+
+        food.src = randomFood;
+
+        food.classList.add("food");
+
+        food.dataset.type = "good";
+    }
+
+    const x = Math.random() * (window.innerWidth - 100);
+    const y = Math.random() * (window.innerHeight - 100);
+
+    food.style.left = x + "px";
+    food.style.top = y + "px";
+
+    document.body.appendChild(food);
+
+    foods.push(food);
+}
+
+
+// 충돌
+function checkCollision(){
+
+    foods.forEach((food,index)=>{
+
+        const foodX = parseFloat(food.style.left);
+        const foodY = parseFloat(food.style.top);
+
+        const dx = currentX - foodX;
+        const dy = currentY - foodY;
+
+        const distance = Math.sqrt(dx*dx + dy*dy);
+
+        if(distance < 70){
+
+            food.remove();
+
+            foods.splice(index,1);
+
+            createFood();
+
+            // 좋은 음식
+            if(food.dataset.type === "good"){
+
+                score += 10;
+
+                hp += 5;
+
+                if(hp > 100){
+
+                    hp = 100;
+                }
+
+                combo++;
+
+                createPopup(foodX,foodY,"+10","yellow");
+
+                if(combo >= 3){
+
+                    showCombo();
+                }
+
+            }else{
+
+                // 샐러드 먹으면 감점
+                score -= 20;
+
+                hp -= 10;
+
+                combo = 0;
+
+                createPopup(foodX,foodY,"-20","red");
+            }
+
+            if(score < 0){
+
+                score = 0;
+            }
+
+            scoreText.innerText = score;
+            hpText.innerText = hp;
+
+            shakeScreen();
+
+            if(hp <= 0){
+
+                endGame();
+            }
+        }
+    });
+}
+
+
+// 팝업
+function createPopup(x,y,text,color){
+
+    const popup = document.createElement("div");
+
+    popup.classList.add("popup");
+
+    popup.innerText = text;
+
+    popup.style.color = color;
+
+    popup.style.left = x + "px";
+    popup.style.top = y + "px";
+
+    document.body.appendChild(popup);
+
+    setTimeout(()=>{
+
+        popup.remove();
+
+    },800);
+}
+
+
+// 콤보
+function showCombo(){
+
+    comboText.innerText =
+    `COMBO x${combo}`;
+
+    comboText.classList.remove("comboShow");
+
+    void comboText.offsetWidth;
+
+    comboText.classList.add("comboShow");
+}
+
+
+// 화면 흔들기
+function shakeScreen(){
+
+    document.body.style.transform =
+    `translate(${Math.random()*8-4}px,
+    ${Math.random()*8-4}px)`;
+
+    setTimeout(()=>{
+
+        document.body.style.transform = "translate(0px,0px)";
+
+    },60);
+}
+
+
+// 음식 생성
+for(let i=0; i<6; i++){
+
+    createFood();
+}
+
+
+// 타이머
+function startTimer(){
+
+    const timer = setInterval(()=>{
+
+        if(gameEnded) {
+
+            clearInterval(timer);
+
+            return;
+        }
+
+        time--;
+
+        hp--;
+
+        timeText.innerText = time;
+        hpText.innerText = hp;
+
+        combo = 0;
+
+        if(time <= 0 || hp <= 0){
+
+            endGame();
+
+            clearInterval(timer);
+        }
+
+    },1000);
+}
+
+
+// 종료
+function endGame(){
+
+    gameEnded = true;
+
+    gameover.style.display = "flex";
+}
+
+</script>
+
+</body>
+</html>
+```
